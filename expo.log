@@ -1,0 +1,7 @@
+Starting project at /app
+Starting Metro Bundler
+warning: Bundler cache is empty, rebuilding (this may take a minute)
+Waiting on http://localhost:8081
+Logs for your project will appear below.
+Web Bundled 57314ms (node_modules/expo/AppEntry.js)
+Web Bundled 112ms (node_modules/expo/AppEntry.js)

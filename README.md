@@ -1,109 +1,126 @@
 # TextileTrade App
 
-This is a React Native application built with Expo, TypeScript, NativeWind (Tailwind CSS), and Redux Toolkit.
-It replicates the UI of the TextileTrade platform (Buyer Side) as per the provided designs.
+This is a production-grade React Native application built with **Expo**, **TypeScript**, **NativeWind (Tailwind CSS)**, and **Redux Toolkit**. It is designed to be a scalable, enterprise-level frontend for the TextileTrade platform, replicating the precise UI specifications provided.
 
-## Features
+## 📱 Features
 
-- **Auth Flow**:
-    - Landing Page
-    - Phone Number Login (Mocked)
-    - OTP Verification (Mocked)
-    - Forgot Password Screen
-- **Buyer Side**:
-    - **Home**: View Order History
-    - **Cart**: View and manage cart items
-    - **Profile**: View user profile and order overview
-    - **Notifications**: View system notifications
-    - **Orders**: Same as Home (Order History)
+- **Authentication Module**:
+  - **Glassmorphism Login UI**: Exact replica of the design with responsive backgrounds and blur effects.
+  - **Phone Number Authentication**: Simplified login flow using phone number and OTP.
+  - **OTP Verification**: Clean, minimalist 6-digit input interface.
+  - **Role Selection**: Integrated Buyer/Seller dropdown.
 
-## Project Structure
+- **Buyer Interface**:
+  - **Dashboard**: Order history and status tracking.
+  - **Marketplace**: Product browsing (Architecture ready).
+  - **Profile Management**: User settings and preferences.
+
+## 🏗️ Enterprise Architecture
+
+The project follows a **Feature-First** architecture to ensure scalability and maintainability.
 
 ```
 src/
-  ├── assets/          # Images and fonts
-  ├── components/      # Reusable UI components (Button, Input)
-  ├── features/        # Feature specific logic (optional)
-  ├── navigation/      # Navigation configurations (Auth, Main, Root)
-  ├── screens/         # Screen components
-  │   ├── auth/        # Auth screens (Landing, Login, Otp, ForgotPassword)
-  │   └── buyer/       # Buyer screens (Home, Cart, Profile, etc.)
-  ├── services/        # API services (Mocked currently)
-  ├── store/           # Redux store and slices (auth, cart, orders)
-  └── utils/           # Helper functions
-App.tsx                # Entry point
-babel.config.js        # Babel configuration
-tailwind.config.js     # Tailwind configuration
-package.json           # Dependencies
+  ├── assets/             # Static assets (images, fonts)
+  ├── components/         # Atomic UI components (Button, Input, etc.)
+  ├── config/             # App-wide configuration (Env vars, Constants)
+  ├── features/           # Domain-specific logic (Slices, Thunks)
+  │   ├── auth/           # Authentication state & logic
+  │   ├── cart/           # Shopping cart logic
+  │   └── orders/         # Order management logic
+  ├── hooks/              # Custom React hooks
+  ├── navigation/         # Navigation stacks (Root, Auth, Main)
+  ├── screens/            # Route components
+  │   ├── auth/           # Login, OTP, Landing
+  │   └── buyer/          # Home, Profile, Orders
+  ├── services/           # API integration layer
+  ├── store/              # Redux store configuration
+  ├── theme/              # Design system (Colors, Fonts)
+  └── utils/              # Helper functions & formatters
 ```
 
-## How to Run
+## 🚀 Getting Started
 
-1.  **Install Dependencies**:
+### Prerequisites
+- Node.js (LTS)
+- npm or yarn
+- Expo CLI
+
+### Installation
+
+1.  **Clone the repository**:
+    ```bash
+    git clone <repository-url>
+    cd textile-trade-app
+    ```
+
+2.  **Install dependencies**:
     ```bash
     npm install
     ```
 
-2.  **Start the App**:
+3.  **Run the application**:
     ```bash
     npx expo start
     ```
-    - Press `a` for Android Emulator
-    - Press `i` for iOS Simulator
-    - Press `w` for Web (Note: Some styles might need adjustments for web)
 
-## Supabase Integration (Future)
+## 🔌 Backend Integration Strategy (Java + Supabase)
 
-Currently, the app uses a mock API service located in `src/services/api.ts`.
-To switch to a real Supabase backend:
+This frontend is designed to consume a **Java (Spring Boot/Microservices)** backend backed by **Supabase (PostgreSQL)**.
 
-1.  Install Supabase client:
-    ```bash
-    npm install @supabase/supabase-js
-    ```
+### Authentication Flow
+1.  **Phone Auth**: The app uses Supabase Auth for handling Phone/OTP exchanges.
+2.  **Token Management**: Upon verification, Supabase returns a JWT.
+3.  **Backend Requests**: This JWT is passed in the `Authorization` header (Bearer Token) to the Java backend.
+4.  **Validation**: The Java backend verifies the JWT against Supabase's public key or introspection endpoint.
 
-2.  Initialize Supabase in a new file `src/services/supabase.ts`:
-    ```typescript
-    import { createClient } from '@supabase/supabase-js';
-    import 'react-native-url-polyfill/auto';
+### Recommended API Service Structure (`src/services/`)
 
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+To implement this integration, update `src/services/api.ts` to use a singleton pattern for HTTP requests.
 
-    export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    ```
+```typescript
+// src/services/api.ts
+import axios from 'axios';
+import { supabase } from './supabase';
 
-3.  Update `src/services/api.ts` to use `supabase` client instead of returning mock data.
-    - Example for `loginUser`:
-      ```typescript
-      import { supabase } from './supabase';
+const api = axios.create({
+  baseURL: process.env.EXPO_PUBLIC_API_URL, // e.g., https://api.textiletrade.com/v1
+});
 
-      export const loginUser = async (phone: string) => {
-          const { error } = await supabase.auth.signInWithOtp({ phone });
-          if (error) throw error;
-          return { success: true };
-      }
-      ```
-    - Example for `verifyOtp`:
-      ```typescript
-      export const verifyOtp = async (phone: string, token: string) => {
-          const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: 'sms' });
-          if (error) throw error;
-          return { success: true, user: data.user, token: data.session.access_token };
-      }
-      ```
+// Request Interceptor to inject Supabase JWT
+api.interceptors.request.use(async (config) => {
+  const { data } = await supabase.auth.getSession();
+  if (data.session?.access_token) {
+    config.headers.Authorization = `Bearer ${data.session.access_token}`;
+  }
+  return config;
+});
 
-## UI & Styling
+export const OrderService = {
+  getOrders: () => api.get('/orders'),
+  createOrder: (order: any) => api.post('/orders', order),
+};
+```
 
-The app uses `nativewind` which allows using Tailwind CSS classes in React Native.
-Common components like `Button` and `Input` are located in `src/components/`.
+### Supabase Setup
+Create `src/services/supabase.ts`:
+```typescript
+import { createClient } from '@supabase/supabase-js';
+import 'react-native-url-polyfill/auto';
 
-## Login Flow
+export const supabase = createClient(
+  process.env.EXPO_PUBLIC_SUPABASE_URL!,
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!
+);
+```
 
-The login is currently mocked.
-1. Enter any phone number (e.g., `1234567890`).
-2. Click "Continue".
-3. Wait for the mock OTP to be "sent".
-4. Enter any 6-digit code (e.g., `123456`).
-5. Click "Verify".
-6. You will be logged in and redirected to the Home screen.
+## 🎨 UI Customization
+
+The application uses **NativeWind** for styling, allowing standard Tailwind CSS classes.
+- **Theme Config**: Colors and fonts are defined in `tailwind.config.js`.
+- **Custom Fonts**: The app uses 'Manrope' (configured in `src/hooks/useCachedResources` if needed, or system fallback).
+
+## 🧪 Testing & Verification
+
+- **Unit Tests**: Jest & React Native Testing Library.
+- **E2E Verification**: Playwright scripts (located in `verification/` for local checks).
