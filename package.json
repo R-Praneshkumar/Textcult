@@ -19,7 +19,7 @@
     "clsx": "^2.1.0",
     "expo": "~50.0.14",
     "expo-blur": "~12.9.2",
-    "expo-font": "^14.0.10",
+    "expo-font": "~11.10.3",
     "expo-linear-gradient": "~12.7.2",
     "expo-status-bar": "~1.11.1",
     "lucide-react-native": "^0.562.0",

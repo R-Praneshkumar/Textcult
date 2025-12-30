@@ -177,6 +177,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
     backgroundColor: 'rgba(25, 25, 25, 0.4)', // Fallback for Android sometimes
+    width: '100%',
+    maxWidth: 480, // Prevent becoming too wide on tablets
+    alignSelf: 'center',
   },
   blurContainer: {
     padding: 24,

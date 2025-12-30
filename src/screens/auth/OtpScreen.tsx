@@ -142,17 +142,18 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   input: {
-    width: 48,
-    height: 56,
+    width: '14%', // Responsive width (fits small screens like iPhone SE)
+    aspectRatio: 0.85, // maintain vertical rectangular shape
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#E5E5E5',
     backgroundColor: '#FAFAFA',
-    fontSize: 24,
+    fontSize: 20, // Slightly smaller font for safety
     fontWeight: '600',
     color: '#191919',
     textAlign: 'center',
     fontFamily: 'Manrope',
+    padding: 0, // Remove default padding
   },
   inputFilled: {
     borderColor: '#191919',
